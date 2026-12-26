@@ -1,0 +1,286 @@
+
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #26333c;
+  background: #edf0f1;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.communicator {
+  width: min(100%, 850px);
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #f5f6f6;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+}
+
+.writing-area {
+  background: white;
+  border: 2px solid #dce1e3;
+  border-radius: 13px;
+  padding: 18px;
+}
+
+.writing-area label {
+  font-size: 13px;
+  font-weight: bold;
+  color: #697780;
+}
+
+.writing-area textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 115px;
+  border: 0;
+  outline: none;
+  padding: 0px 0;
+  font-size: 25px;
+  line-height: 1.5;
+  color: #25333d;
+  background: white;
+}
+
+.writing-area textarea::placeholder {
+  color: #929da4;
+}
+
+.writing-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #71808a;
+  font-size: 12px;
+}
+
+.writing-actions button {
+  background: transparent;
+  border: 0;
+  color: #8d5c40;
+  font-weight: bold;
+}
+
+.suggestions h2,
+.saved-panel h2 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+.suggestion-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.suggestion {
+  background: #e5eeea;
+  color: #315d50;
+  border: 1px solid #cfddd6;
+  border-radius: 9px;
+  min-height: 53px;
+  padding: 10px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.key {
+  flex: 1;
+  min-width: 0;
+  min-height: 58px;
+  background: white;
+  color: #26333c;
+  border: 1px solid #d5dcdf;
+  border-radius: 8px;
+  box-shadow: 0 2px 2px #0000000c;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.key:active,
+.suggestion:active {
+  background: #dce9e3;
+}
+
+.delete-key {
+  background: #e9e3df;
+}
+
+.special-row .key {
+  font-size: 17px;
+}
+
+.space-key {
+  flex: 1;
+  min-height: 48px;
+  font-size: 14px;
+  background: #e5e9eb;
+}
+
+.speak-button {
+  background: #eceae4;
+  color: #b87952;;
+  border: 0;
+  border-radius: 12px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.speak-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.secondary-actions button,
+.favorite-access {
+  background: white;
+  border: 1px solid #dce1e3;
+  border-radius: 9px;
+  padding: 15px;
+  color: #394750;
+  font-weight: bold;
+}
+
+.favorite-access {
+  color: #8d5c40;
+}
+
+.saved-panel {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.saved-panel button {
+  text-align: left;
+  background: #edf2ef;
+  border: 0;
+  padding: 13px;
+  border-radius: 7px;
+}
+
+footer {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding: 20px;
+  text-align: center;
+  color: #7b878e;
+  font-size: 13px;
+}
+
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+}
+
+
+
+.settings {
+  background: transparent;
+  border: 0;
+  color: rgb(24, 22, 22);
+  font-size: 25px;
+ 
+
+}
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #276d91;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .workspace {
+    padding: 13px;
+    gap: 18px;
+  }
+
+  
+  .key {
+    min-height: 48px;
+    font-size: 21px;
+     font-weight:800;
+  }
+
+  .writing-area textarea {
+    font-size: 21px;
+  }
+  .suggestion {
+   
+  font-size: 15px;
+  font-weight:800;
+}
+
+.space-key {
+
+  font-size: 14px;
+  background: #e5e9eb;
+
+}
+}
