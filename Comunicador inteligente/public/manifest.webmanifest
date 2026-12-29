@@ -1,0 +1,30 @@
+
+{
+  "id": "/",
+  "name": "Hablando - Comunicador inteligente",
+  "short_name": "Hablando",
+  "description": "Comunicador accesible mediante escritura inteligente para personas no hablantes.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#243447",
+  "background_color": "#f5f5f5",
+  
+  "icons": [
+  {
+    "src": "/icons/icon-192.jpg",
+    "sizes": "192x192",
+    "type": "image/jpeg",
+    "purpose": "any"
+  },
+  {
+    "src": "/icons/icon-512.jpg",
+    "sizes": "512x512",
+    "type": "image/jpeg",
+    "purpose": "any"
+  }
+] 
+
+}

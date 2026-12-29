@@ -2,6 +2,8 @@
 from pathlib import Path
 import sys
 
+import os
+
 from fastapi import FastAPI
 
 from pydantic import BaseModel, Field
@@ -35,12 +37,22 @@ app = FastAPI(
     version="0.1.0"
 )
 
+# Direcciones autorizadas para comunicarse con el backend.
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",  
+    "https://comunicador-inteligente.netlify.app"
+]
+
+# Añadimos el dominio del frontend cuando esté publicado.
+frontend_url = os.getenv("FRONTEND_URL")
+
+if frontend_url:
+    allowed_origins.append(frontend_url.rstrip("/"))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

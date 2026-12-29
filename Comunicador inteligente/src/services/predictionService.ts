@@ -4,7 +4,8 @@ export interface PredictionResponse {
   suggestions: string[]
 }
 
-const API_URL = 'http://127.0.0.1:8000'
+// URL del backend según el entorno.
+const API_URL = import.meta.env.VITE_AI_API_URL || 'http://127.0.0.1:8000'
 
 export async function getPredictions(
   text: string

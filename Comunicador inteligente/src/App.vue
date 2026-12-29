@@ -8,12 +8,16 @@ import {
   saveHistory,
   updateHistory,
   removeHistory,
-  type HistoryRecord
+   getFavorites,
+  saveFavorite,
+  removeFavorite,
+  type HistoryRecord,
+  type FavoriteRecord
 } from './services/dataService'
 
 const message = ref('')
 const history = ref<HistoryRecord[]>([])
-const favorites = ref<string[]>([])
+const favorites = ref<FavoriteRecord[]>([])
 const activePanel = ref<'none' | 'favorites' | 'history'>('none')
 
 // Estado de edición del historial
@@ -172,11 +176,19 @@ async function deleteHistoryItem(id: number) {
   }
 }
 
-// Cargar el historial al abrir la aplicación.
-onMounted(() => {
-  loadHistory()
-})
 
+async function loadFavorites() {
+  try {
+    favorites.value = await getFavorites()
+  } catch (error) {
+    console.error('Error al cargar favoritos:', error)
+  }
+}
+// Cargar el historial al abrir la aplicación.
+onMounted(async () => {
+  await loadHistory()
+  await loadFavorites()
+})
 async function speakMessage() {
   const text = message.value.trim()
   if (!text || !('speechSynthesis' in window)) return
@@ -197,16 +209,39 @@ try {
 } 
 }
 
-function toggleFavorite() {
+async function toggleFavorite() {
   const text = message.value.trim()
   if (!text) return
 
-  if (favorites.value.includes(text)) {
-    favorites.value = favorites.value.filter(item => item !== text)
-  } else {
-    favorites.value.unshift(text)
+  try {
+    const existing = favorites.value.find(
+      item => item.text.trim().toLocaleLowerCase('es') ===
+ 
+      text.toLocaleLowerCase('es')
+    )
+
+    if (existing?.id !== undefined) {
+      await removeFavorite(existing.id)
+    } else {
+      await saveFavorite(text)
+    }
+
+    await loadFavorites()
+
+  } catch (error) {
+    console.error('Error al actualizar favoritos:', error)
   }
 }
+
+async function removeFavoriteItem(id: number) {
+  try {
+    await removeFavorite(id)
+    await loadFavorites()
+  } catch (error) {
+    console.error('Error al eliminar favorito:', error)
+  }
+}
+
 
 function useSavedMessage(text: string) {
   message.value = text
@@ -400,13 +435,40 @@ function useSavedMessage(text: string) {
 </section>
 
 
-      <section v-if="activePanel === 'favorites'" class="saved-panel">
-        <h2>Mis favoritos</h2>
-        <button v-for="item in favorites" :key="item" @click="useSavedMessage(item)">
-          {{ item }}
-        </button>
-        <p v-if="!favorites.length">Todavía no hay favoritos.</p>
-      </section>
+<section
+  v-if="activePanel === 'favorites'"
+  class="saved-panel"
+>
+  <h2>Mis favoritos</h2>
+
+  <div
+    v-for="item in favorites"
+    :key="item.id"
+    class="favorite-item"
+  >
+    <p>{{ item.text }}</p>
+
+    <button
+      class="history-btn history-btn-use"
+      @click="useSavedMessage(item.text)"
+    >
+      Usar
+    </button>
+
+    <button
+      v-if="item.id !== undefined"
+      class="history-btn history-btn-delete"
+      @click="removeFavoriteItem(item.id)"
+    >
+      Eliminar de favoritos
+    </button>
+  </div>
+
+  <p v-if="!favorites.length">
+    Todavía no hay favoritos.
+  </p>
+</section>
+
 
       <button
         class="favorite-access"
