@@ -1,12 +1,13 @@
 
 const DB_NAME = 'HablandoDB'
-const DB_VERSION = 1
+const DB_VERSION = 2
 
 const STORES = [
   'messages',
   'favorites',
   'history',
-  'vocabulary'
+  'vocabulary',
+  'settings'
 ] as const
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -87,6 +88,12 @@ export interface VocabularyRecord {
   createdAt: number
 }
 
+// Preferencias de accesibilidad
+export interface SettingsRecord {
+  id: string
+  fontSize: 'small' | 'medium' | 'large'
+}
+
 type TextRecord = {
   id?: number
   text: string
@@ -102,7 +109,39 @@ type WordRecord = {
 // Guardar sin duplicados.
 // La comprobación y la escritura se realizan
 // dentro de una misma transacción.
+// Guardar preferencias
+export async function saveSettings(
+  settings: SettingsRecord
+): Promise<void> {
+  const db = await openDatabase()
 
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('settings', 'readwrite')
+
+    transaction.objectStore('settings').put(settings)
+
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error)
+  })
+}
+
+// Recuperar preferencias
+export async function getSettings(): Promise<SettingsRecord | undefined> {
+  const db = await openDatabase()
+
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('settings', 'readonly')
+
+    const request = transaction.objectStore('settings').get('user-preferences')
+
+    request.onsuccess = () => {
+      resolve(request.result as SettingsRecord | undefined)
+    }
+
+    request.onerror = () => reject(request.error)
+  })
+}
 
 async function saveUniqueRecord<T extends TextRecord | WordRecord>(
   storeName: string,
@@ -369,3 +408,4 @@ export async function clearHistory(): Promise<void> {
     transaction.onabort = () => reject(transaction.error)
   })
 }
+

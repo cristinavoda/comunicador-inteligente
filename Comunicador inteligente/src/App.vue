@@ -11,6 +11,8 @@ import {
    getFavorites,
   saveFavorite,
   removeFavorite,
+   getSettings,
+  saveSettings,
   type HistoryRecord,
   type FavoriteRecord
 } from './services/dataService'
@@ -19,6 +21,12 @@ const message = ref('')
 const history = ref<HistoryRecord[]>([])
 const favorites = ref<FavoriteRecord[]>([])
 const activePanel = ref<'none' | 'favorites' | 'history'>('none')
+// Estado del panel de configuración.
+const showSettings = ref(false)
+// Tamaño de letra de la aplicación
+type FontSize = 'small' | 'medium' | 'large'
+
+const fontSize = ref<FontSize>('medium')
 
 // Estado de edición del historial
 const editingHistoryId = ref<number | null>(null)
@@ -184,11 +192,27 @@ async function loadFavorites() {
     console.error('Error al cargar favoritos:', error)
   }
 }
+
+
 // Cargar el historial al abrir la aplicación.
 onMounted(async () => {
   await loadHistory()
   await loadFavorites()
+
+  try {
+    const savedSettings = await getSettings()
+
+    if (savedSettings) {
+      await applyFontSize(savedSettings.fontSize)
+    } else {
+      applyFontSize('medium')
+    }
+  } catch (error) {
+    console.error('Error al recuperar las preferencias:', error)
+    applyFontSize('medium')
+  }
 })
+
 async function speakMessage() {
   const text = message.value.trim()
   if (!text || !('speechSynthesis' in window)) return
@@ -247,6 +271,31 @@ function useSavedMessage(text: string) {
   message.value = text
   activePanel.value = 'none'
 }
+
+async function applyFontSize(size: FontSize): Promise<void> {
+  const sizes = {
+    small: '14px',
+    medium: '16px',
+    large: '20px'
+  }
+
+  document.documentElement.style.setProperty(
+    '--app-font-size',
+    sizes[size]
+  )
+
+  fontSize.value = size
+
+  try {
+    await saveSettings({
+      id: 'user-preferences',
+      fontSize: size
+    })
+  } catch (error) {
+    console.error('Error al guardar las preferencias:', error)
+  }
+}
+
 </script>
 
 
@@ -476,6 +525,50 @@ function useSavedMessage(text: string) {
       >
         Ver mis expresiones favoritas
       </button>
+     
+      <!-- Panel de configuración -->
+<section
+  v-if="showSettings"
+  class="saved-panel settings-panel"
+  aria-labelledby="settings-title"
+>
+  <h2 id="settings-title">Configuración</h2>
+
+  <p>Personaliza Hablando según tus necesidades.</p>
+
+  <div class="setting-group">
+  <h3>Tamaño de letra</h3>
+
+  <p>Selecciona el tamaño que te resulte más cómodo:</p>
+
+  <div class="font-size-options">
+    <button
+      @click="applyFontSize('small')"
+      :aria-pressed="fontSize === 'small'"
+    >
+      Pequeño
+    </button>
+
+    <button
+      @click="applyFontSize('medium')"
+      :aria-pressed="fontSize === 'medium'"
+    >
+      Mediano
+    </button>
+
+    <button
+      @click="applyFontSize('large')"
+      :aria-pressed="fontSize === 'large'"
+    >
+      Grande
+    </button>
+  </div>
+</div>
+
+  <button @click="showSettings = false">
+    Cerrar configuración
+  </button>
+</section>
 
     </section>
 
@@ -484,7 +577,14 @@ function useSavedMessage(text: string) {
       <div class="brand">
      
         <h1> ✦ Comunicador inteligente</h1>
-         <button class="settings" aria-label="Configuración">⚙</button>
+      <button
+  class="settings"
+  aria-label="Configuración"
+:aria-expanded="showSettings"
+  @click="showSettings = !showSettings"
+>
+  ⚙
+</button>  
         
       </div>
 
