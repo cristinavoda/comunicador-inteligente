@@ -1,11 +1,33 @@
 
+
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref, watch, onUnmounted, onMounted } from 'vue'
+import { getPredictions } from './services/predictionService'
+import {
+  getHistory,
+  saveHistory,
+  updateHistory,
+  removeHistory,
+  type HistoryRecord
+} from './services/dataService'
 
 const message = ref('')
-const history = ref<string[]>([])
+const history = ref<HistoryRecord[]>([])
 const favorites = ref<string[]>([])
 const activePanel = ref<'none' | 'favorites' | 'history'>('none')
+
+// Estado de edición del historial
+const editingHistoryId = ref<number | null>(null)
+const editedHistoryText = ref('')
+const historyError = ref('')
+
+// Estado de las predicciones
+const suggestions = ref<string[]>([])
+const isLoading = ref(false)
+const predictionError = ref('')
+
+// Identificador para evitar respuestas antiguas.
+let latestRequestId = 0
 
 const keyboardRows = [
   ['q','w','e','r','t','y','u','i','o','p'],
@@ -13,19 +35,48 @@ const keyboardRows = [
   ['z','x','c','v','b','n','m']
 ]
 
-const suggestions = computed(() => {
-  const text = message.value.trim().toLowerCase()
-  const lastWord = text.split(/\s+/).pop() || ''
+// Solicitamos predicciones cuando cambia el texto.
+watch(message, (newText, _oldText, onCleanup) => {
+  const requestId = ++latestRequestId
 
-  const dictionary: Record<string, string[]> = {
-    'quiero': ['comer', 'agua', 'descansar'],
-    'hola': ['¿cómo estás?', 'buenos días', '¿qué tal?'],
-    'estoy': ['bien', 'cansado/a', 'contento/a'],
-    'necesito': ['ayuda', 'agua', 'descansar'],
-    'vamos': ['a pasear', 'a casa', 'al parque']
+  suggestions.value = []
+  predictionError.value = ''
+
+  if (!newText.trim()) {
+    isLoading.value = false
+    return
   }
 
-  return dictionary[lastWord] || ['quiero', 'necesito', 'me gusta']
+  isLoading.value = true
+
+  const timer = setTimeout(async () => {
+    try {
+      const result = await getPredictions(newText.trim())
+
+      // Ignoramos respuestas de peticiones anteriores.
+      if (requestId === latestRequestId) {
+        suggestions.value = result.suggestions
+      }
+
+    } catch (error) {
+      if (requestId === latestRequestId) {
+        predictionError.value = 'No se pudieron obtener sugerencias.'
+        console.error('Error de predicción:', error)
+      }
+
+    } finally {
+      if (requestId === latestRequestId) {
+        isLoading.value = false
+      }
+    }
+  }, 300)
+
+  onCleanup(() => clearTimeout(timer))
+})
+
+// Limpieza al abandonar el componente.
+onUnmounted(() => {
+  latestRequestId++
 })
 
 function insertText(value: string) {
@@ -47,14 +98,86 @@ function clearMessage() {
 }
 
 function addSuggestion(value: string) {
-  const current = message.value.trimEnd()
-  const words = current.split(/\s+/)
-  words.pop()
+  const current = message.value
 
-  message.value = [...words, value].filter(Boolean).join(' ') + ' '
+  if (!current.trim()) {
+    message.value = value + ' '
+  } else if (/\s$/.test(current)) {
+    message.value = current + value + ' '
+  } else {
+    message.value = current + ' ' + value + ' '
+  }
 }
 
-function speakMessage() {
+// Cargar historial desde IndexedDB.
+async function loadHistory() {
+  try {
+    const records = await getHistory()
+
+    history.value = records.sort(
+      (a, b) => b.createdAt - a.createdAt
+    )
+  } catch (error) {
+    console.error('Error al cargar el historial:', error)
+    historyError.value = 'No se pudo cargar el historial.'
+  }
+}
+
+// Iniciar edición.
+function editHistory(item: HistoryRecord) {
+  editingHistoryId.value = item.id ?? null
+  editedHistoryText.value = item.text
+  historyError.value = ''
+}
+
+// Cancelar edición.
+function cancelHistoryEdit() {
+  editingHistoryId.value = null
+  editedHistoryText.value = ''
+  historyError.value = ''
+}
+
+// Guardar modificación.
+async function saveHistoryEdit() {
+  if (editingHistoryId.value === null) return
+
+  try {
+    await updateHistory(
+      editingHistoryId.value,
+      editedHistoryText.value
+    )
+
+    await loadHistory()
+    cancelHistoryEdit()
+
+  } catch (error) {
+    console.error('Error al editar el historial:', error)
+    historyError.value =
+      'No se pudo guardar. Comprueba que el mensaje no esté duplicado.'
+  }
+}
+
+// Eliminar una entrada.
+async function deleteHistoryItem(id: number) {
+  try {
+    await removeHistory(id)
+    await loadHistory()
+
+    if (editingHistoryId.value === id) {
+      cancelHistoryEdit()
+    }
+  } catch (error) {
+    console.error('Error al eliminar el mensaje:', error)
+    historyError.value = 'No se pudo eliminar el mensaje.'
+  }
+}
+
+// Cargar el historial al abrir la aplicación.
+onMounted(() => {
+  loadHistory()
+})
+
+async function speakMessage() {
   const text = message.value.trim()
   if (!text || !('speechSynthesis' in window)) return
 
@@ -66,9 +189,12 @@ function speakMessage() {
 
   window.speechSynthesis.speak(utterance)
 
-  if (!history.value.includes(text)) {
-    history.value.unshift(text)
-  }
+try {
+  await saveHistory(text)
+  await loadHistory()
+} catch (error) {
+  console.error('Error al guardar en el historial:', error)
+} 
 }
 
 function toggleFavorite() {
@@ -87,6 +213,7 @@ function useSavedMessage(text: string) {
   activePanel.value = 'none'
 }
 </script>
+
 
 <template>
   <main class="communicator">
@@ -110,19 +237,32 @@ function useSavedMessage(text: string) {
         </div>
       </div>
 
-      <section class="suggestions" aria-label="Sugerencias de palabras">
-     
-        <div class="suggestion-list">
-          <button
-            v-for="word in suggestions"
-            :key="word"
-            class="suggestion"
-            @click="addSuggestion(word)"
-          >
-            {{ word }}
-          </button>
-        </div>
-      </section>
+     <section class="suggestions" aria-label="Sugerencias de palabras">
+
+  <p v-if="isLoading" role="status">
+    Buscando sugerencias...
+  </p>
+
+  <p v-else-if="predictionError" role="alert">
+    {{ predictionError }}
+  </p>
+
+  <p v-else-if="suggestions.length === 0">
+    No hay sugerencias disponibles.
+  </p>
+
+  <div v-else class="suggestion-list">
+    <button
+      v-for="word in suggestions"
+      :key="word"
+      class="suggestion"
+      @click="addSuggestion(word)"
+    >
+      {{ word }}
+    </button>
+  </div>
+
+</section>
 
       <section class="keyboard" aria-label="Teclado español">
         <div
@@ -179,18 +319,86 @@ function useSavedMessage(text: string) {
         <button @click="toggleFavorite">
           ♥ Favoritos
         </button>
+
         <button @click="activePanel = activePanel === 'history' ? 'none' : 'history'">
           ◷ Historial
         </button>
       </div>
 
-      <section v-if="activePanel === 'history'" class="saved-panel">
-        <h2>Historial de mensajes</h2>
-        <button v-for="item in history" :key="item" @click="useSavedMessage(item)">
-          {{ item }}
-        </button>
-        <p v-if="!history.length">Todavía no hay mensajes.</p>
-      </section>
+      
+
+
+<section
+  v-if="activePanel === 'history'"
+  class="saved-panel"
+>
+  <h2>Historial de mensajes</h2>
+
+  <p v-if="historyError" role="alert">
+    {{ historyError }}
+  </p>
+
+  <div
+    v-for="item in history"
+    :key="item.id"
+    class="history-item"
+  >
+    <template v-if="editingHistoryId === item.id">
+      <label :for="`history-edit-${item.id}`">
+        Editar mensaje
+      </label>
+
+      <textarea
+        :id="`history-edit-${item.id}`"
+        v-model="editedHistoryText"
+        rows="3"
+      />
+
+      <button class="history-btn history-btn-use" @click="saveHistoryEdit">
+        Guardar cambios
+      </button>
+
+      <button class="history-btn history-btn-delete" @click="cancelHistoryEdit">
+        Cancelar
+      </button>
+    </template>
+
+    <template v-else>
+      <p>{{ item.text }}</p>
+
+
+<div class="history-item-actions">
+     <button
+  class="history-btn history-btn-use"
+  @click="useSavedMessage(item.text)"
+>
+  Usar
+</button>
+
+<button
+  class="history-btn history-btn-edit"
+  @click="editHistory(item)"
+>
+  Editar
+</button>
+
+<button
+  v-if="item.id !== undefined"
+  class="history-btn history-btn-delete"
+  @click="deleteHistoryItem(item.id)"
+>
+  Eliminar
+</button>
+</div>
+
+    </template>
+  </div>
+
+  <p v-if="!history.length">
+    Todavía no hay mensajes.
+  </p>
+</section>
+
 
       <section v-if="activePanel === 'favorites'" class="saved-panel">
         <h2>Mis favoritos</h2>
@@ -213,12 +421,12 @@ function useSavedMessage(text: string) {
 
       <div class="brand">
      
-        <div>
-          <h1> ✦ Comunicador inteligente</h1>
-          <p>Tu comunicación., tus palabras, tu autonomía.</p>
-        </div>
+        <h1> ✦ Comunicador inteligente</h1>
+         <button class="settings" aria-label="Configuración">⚙</button>
+        
       </div>
-      <button class="settings" aria-label="Configuración">⚙</button>
+
+     
      
     </footer>
 
