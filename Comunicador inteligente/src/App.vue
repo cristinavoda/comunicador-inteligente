@@ -503,7 +503,7 @@ async function applyFontSize(size: FontSize): Promise<void> {
         class="favorite-access"
         @click="activePanel = activePanel === 'favorites' ? 'none' : 'favorites'"
       >
-        ♥  Ver mis expresiones favoritas
+        ♥  Favoritos
       </button>
       </div>
 
