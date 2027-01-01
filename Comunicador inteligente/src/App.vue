@@ -30,7 +30,7 @@ type FontSize = 'small' | 'medium' | 'large'
 const fontSize = ref<FontSize>('medium')
 
   // Preferencias de apariencia
-const themeMode = ref<ThemeMode>('system')
+const themeMode = ref<'light' | 'dark' | 'system'>('light')
 const accentColor = ref('#3978D7')
 
 
