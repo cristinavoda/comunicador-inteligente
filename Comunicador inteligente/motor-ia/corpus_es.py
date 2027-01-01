@@ -56,6 +56,7 @@ TRAINING_SENTENCES = [
     "estoy contento",
     "estoy triste",
     "estoy cansado",
+    "estoy enfermo",
     "estoy tranquilo",
 
     # Comunicación

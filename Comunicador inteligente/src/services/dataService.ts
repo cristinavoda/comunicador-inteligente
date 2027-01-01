@@ -88,10 +88,15 @@ export interface VocabularyRecord {
   createdAt: number
 }
 
-// Preferencias de accesibilidad
+// Preferencias de accesibilidad y apariencia
+export type ThemeMode = 'light' | 'dark' | 'system'
+
 export interface SettingsRecord {
   id: string
   fontSize: 'small' | 'medium' | 'large'
+  accentColor?: string
+  theme?: ThemeMode
+   
 }
 
 type TextRecord = {

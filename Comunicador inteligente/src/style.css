@@ -2,11 +2,46 @@
 :root {
   font-size: var(--app-font-size, 1rem);
   font-family: Arial, Helvetica, sans-serif;
-  color: #26333c;
-  background: #edf0f1;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+
+  --app-accent-color: #3978D7;
+
+  /* Colores del tema claro */
+  --app-bg: #f4f6f8;
+  --app-surface: #ffffff;
+  --app-text: #26333c;
+  --app-border: #d5dce2;
+  --app-key-bg: #ffffff;
+  --app-key-text: #26333c;
 }
+
+/* Tema oscuro */
+:root[data-theme="dark"] {
+  --app-bg: #181a1b;
+  --app-surface: #25282a;
+  --app-text: #f1f3f4;
+  --app-border: #44494d;
+  --app-key-bg: #303438;
+  --app-key-text: #ffffff;
+}
+
+/* Tema claro */
+:root[data-theme="light"] {
+  --app-bg: #f4f6f8;
+  --app-surface: #ffffff;
+  --app-text: #26333c;
+  --app-border: #d5dce2;
+  --app-key-bg: #ffffff;
+  --app-key-text: #26333c;
+}
+
+/* Colores generales */
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
 
 * {
   box-sizing: border-box;
@@ -29,8 +64,11 @@ button {
   width: min(100%, 1450px);
   margin: 0 auto;
   min-height: 100vh;
-  background: #f5f6f6;
-  display: flex;
+  .communicator {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+    display: flex;
   flex-direction: column;
 }
 
@@ -42,16 +80,17 @@ button {
 }
 
 .writing-area {
-  background: white;
-  border: 2px solid #dce1e3;
+  
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 0.8125rem;
   padding: 18px;
 }
 
 .writing-area label {
-  font-size: 0.8125rem;
-  font-weight: bold;
-  color: #697780;
+        font-size: 0.8125rem;
+        font-weight: bold;
+        color: var(--app-text);
 }
 
 .writing-area textarea {
@@ -64,8 +103,8 @@ button {
   padding: 0px 0;
   font-size: 1.5625rem;
   line-height: 1.5;
-  color: #25333d;
-  background: white;
+  color: var(--app-text);
+  background: var(--app-surface);
 }
 
 .writing-area textarea::placeholder {
@@ -78,6 +117,7 @@ button {
   align-items: center;
   color: #71808a;
   font-size: 0.75rem;
+  margin-bottom: -1rem;
 }
 
 .writing-actions button {
@@ -100,9 +140,9 @@ button {
 }
 
 .suggestion {
-  background: #f5f7f6;
-  color: #272928;
-  border: 1px solid #cfddd6;
+  background: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
   border-radius: 9px;
   min-height: 53px;
   padding: 10px;
@@ -126,9 +166,9 @@ button {
   flex: 1;
   min-width: 0;
   min-height: 58px;
-  background: white;
-  color: #26333c;
-  border: 1px solid #d5dcdf;
+  background: var(--app-key-bg);
+  color: var(--app-key-text);
+  border: 1px solid var(--app-border) ;
   border-radius: 8px;
   box-shadow: 0 2px 2px #0000000c;
   font-size: 1.3125rem;
@@ -137,11 +177,12 @@ button {
 
 .key:active,
 .suggestion:active {
-  background: #dce9e3;
+ background: var(--app-accent-color);
+color: #ffffff; 
 }
 
 .delete-key {
-  background: #e9e3df;
+  background: var(--app-surface);
 }
 
 .special-row .key {
@@ -151,15 +192,16 @@ button {
 .space-key {
   flex: 1;
   min-height: 48px;
-  font-size: 0.875rem
-  ;
-  background: #e5e9eb;
+  font-size: 0.875rem;
+  margin: 10px 6px;
+                        
+  
 }
 
 .speak-button {
-  background: #fbfcfb;
- color: darkcyan;
-  border: 1px solid #dce1e3;
+  background: var(--app-surface);
+  color: var(--app-accent-color);
+  border: 1px solid var(--app-border);
   border-radius: 0.75rem;
   min-height: 48px;
   font-size: 1rem;
@@ -168,6 +210,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.875rem;
+  margin-top: -0.75rem;
 }
 
 .speak-button:disabled {
@@ -183,19 +226,35 @@ button {
 
 .secondary-actions button,
 .favorite-access {
-  background: white;
-  border: 1px solid #dce1e3;
+ background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
   border-radius: 9px;
   padding: 0.9375rem;
-  color: #394750;
+  
   font-weight: bold;
 }
 
 .favorite-access {
   color: #8d5c40;
 }
+.toggleFavorite {
+  background: var(--app-surface);
+  border: none;
+  padding: 0.9375rem;
+  color: var(--app-accent-color) !important;
+  font-weight: bold;
+  font-size: 1.5rem;
+}
 
-
+.borrar {
+  background: var(--app-surface);
+  border: none;
+  padding: 0.9375rem;
+  color: var(--app-accent-color) !important;
+  font-weight: bold;
+  font-size: 1rem;
+}
 /* Botones del historial */
 
 
@@ -225,7 +284,7 @@ button {
 
 /* Usar - verde */
 .saved-panel .history-btn-use {
-  background-color: white;
+  
   color: darkcyan;
    border: 1px solid #dce1e3;
   border-radius: 9px;
@@ -233,21 +292,21 @@ button {
 
 /* Editar - azul */
 .saved-panel .history-btn-edit {
-  background-color: white;
-  color: #2867a5;
-   border: 1px solid #dce1e3;
+  background: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-border);
   border-radius: 9px;
 }
 
 /* Eliminar - cobre */
 .saved-panel .history-btn-delete {
-  background-color: white;
-  color: #a96845;
-   border: 1px solid #dce1e3;
+  background: var(--app-surface);
+    color: #a96845;
+   border: 1px solid var(--app-border);
   border-radius: 9px;
 }
 .saved-panel {
-  background: white;
+  background: var(--app-surface);
   padding: 18px;
   border-radius: 10px;
   display: flex;
@@ -257,10 +316,72 @@ button {
 
 .saved-panel button {
   text-align: left;
-  background: #edf2ef;
+  background: var(--app-surface);
   border: 0;
   padding: 0.8125rem;
   border-radius: 0.4375rem;
+}
+
+/* Configuración de apariencia */
+.settings-panel .setting-group {
+  margin: 20px 0;
+  padding: 16px;
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+}
+
+.settings-panel .setting-group h3 {
+  color: var(--app-text);
+  margin-bottom: 8px;
+}
+
+.settings-panel .setting-group p {
+  color: var(--app-text);
+  margin-bottom: 12px;
+}
+
+/* Opciones de apariencia y color */
+.appearance-options,
+.accent-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.appearance-options button,
+.accent-options button {
+  padding: 10px 16px;
+  border: 2px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  cursor: pointer;
+  font: inherit;
+}
+.font-size-btn {
+  padding: 10px 16px;
+  border: 2px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  cursor: pointer;
+  font: inherit;
+}
+/* Opción seleccionada */
+.appearance-options button[aria-pressed="true"],
+.accent-options button[aria-pressed="true"] {
+  border-color: var(--app-accent-color);
+  background: var(--app-accent-color);
+  color: #ffffff;
+  font-weight: bold;
+}
+
+/* Navegación con teclado */
+.appearance-options button:focus-visible,
+.accent-options button:focus-visible {
+  outline: 3px solid var(--app-accent-color);
+  outline-offset: 3px;
 }
 
 footer {
@@ -272,7 +393,7 @@ footer {
   margin-top: auto;
   padding: 20px;
   text-align: center;
-  color: #7b878e;
+  color: var(--app-text);
   font-size: 0.8125rem;
 }
 
@@ -311,14 +432,6 @@ textarea:focus-visible {
 
 @media (max-width: 480px) {
 
-  :root {
-  font-size: var(--app-font-size, 1rem);
-  font-family: Arial, Helvetica, sans-serif;
-  color: #26333c;
-  background: #edf0f1;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-}
 
 
   .workspace {
@@ -345,7 +458,7 @@ textarea:focus-visible {
 .space-key {
 
   font-size: 0.875rem;
-  background: #e5e9eb;
+  background: var(--app-surface);
 
 }
 }

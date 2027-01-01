@@ -11,10 +11,11 @@ import {
    getFavorites,
   saveFavorite,
   removeFavorite,
-   getSettings,
+  getSettings,
   saveSettings,
   type HistoryRecord,
-  type FavoriteRecord
+  type FavoriteRecord, 
+  type ThemeMode
 } from './services/dataService'
 
 const message = ref('')
@@ -27,6 +28,14 @@ const showSettings = ref(false)
 type FontSize = 'small' | 'medium' | 'large'
 
 const fontSize = ref<FontSize>('medium')
+
+  // Preferencias de apariencia
+const themeMode = ref<ThemeMode>('system')
+const accentColor = ref('#3978D7')
+
+
+// Detectar cambios en el tema del dispositivo
+let colorSchemeQuery: MediaQueryList | null = null
 
 // Estado de edición del historial
 const editingHistoryId = ref<number | null>(null)
@@ -89,7 +98,13 @@ watch(message, (newText, _oldText, onCleanup) => {
 // Limpieza al abandonar el componente.
 onUnmounted(() => {
   latestRequestId++
-})
+
+  colorSchemeQuery?.removeEventListener(
+    'change',
+    handleSystemThemeChange
+  )
+  })
+
 
 function insertText(value: string) {
   message.value += value
@@ -149,6 +164,12 @@ function cancelHistoryEdit() {
   historyError.value = ''
 }
 
+
+function handleSystemThemeChange(): void {
+  if (themeMode.value === 'system') {
+    applyAppearance()
+  }
+}
 // Guardar modificación.
 async function saveHistoryEdit() {
   if (editingHistoryId.value === null) return
@@ -193,23 +214,98 @@ async function loadFavorites() {
   }
 }
 
+function applyAppearance(): void {
+  const isDark = window.matchMedia(
+    '(prefers-color-scheme: dark)'
+  ).matches
+
+  const resolvedTheme =
+    themeMode.value === 'system'
+      ? (isDark ? 'dark' : 'light')
+      : themeMode.value
+
+  document.documentElement.dataset.theme = resolvedTheme
+
+  document.documentElement.style.setProperty(
+    '--app-accent-color',
+    accentColor.value
+  )
+}
+
+async function saveCurrentSettings(): Promise<void> {
+  try {
+    await saveSettings({
+      id: 'user-preferences',
+      fontSize: fontSize.value,
+      theme: themeMode.value,
+      accentColor: accentColor.value
+    })
+  } catch (error) {
+    console.error('Error al guardar las preferencias:', error)
+  }
+}
+
+async function changeTheme(mode: ThemeMode): Promise<void> {
+  themeMode.value = mode
+  applyAppearance()
+  await saveCurrentSettings()
+}
+
+async function changeAccentColor(color: string): Promise<void> {
+  accentColor.value = color
+  applyAppearance()
+  await saveCurrentSettings()
+}
+
 
 // Cargar el historial al abrir la aplicación.
 onMounted(async () => {
   await loadHistory()
   await loadFavorites()
 
-  try {
+   try {
     const savedSettings = await getSettings()
 
     if (savedSettings) {
-      await applyFontSize(savedSettings.fontSize)
-    } else {
-      applyFontSize('medium')
+      fontSize.value = savedSettings.fontSize
+      themeMode.value = savedSettings.theme ?? 'system'
+      accentColor.value = savedSettings.accentColor ?? '#3978D7'
+      colorSchemeQuery = window.matchMedia(
+    '(prefers-color-scheme: dark)'
+  )
+
+  colorSchemeQuery.addEventListener('change', () => {
+    if (themeMode.value === 'system') {
+      applyAppearance()
     }
+  })
+    }
+
+      colorSchemeQuery = window.matchMedia(
+    '(prefers-color-scheme: dark)'
+  )
+
+  colorSchemeQuery.addEventListener('change', () => {
+    if (themeMode.value === 'system') {
+      applyAppearance()
+    }
+
+  })
+    
+
+   colorSchemeQuery.addEventListener(
+  'change',
+  handleSystemThemeChange
+)  
+    applyAppearance()
+
+    await applyFontSize(fontSize.value)
+
   } catch (error) {
     console.error('Error al recuperar las preferencias:', error)
-    applyFontSize('medium')
+
+    applyAppearance()
+    await applyFontSize('medium')
   }
 })
 
@@ -286,14 +382,7 @@ async function applyFontSize(size: FontSize): Promise<void> {
 
   fontSize.value = size
 
-  try {
-    await saveSettings({
-      id: 'user-preferences',
-      fontSize: size
-    })
-  } catch (error) {
-    console.error('Error al guardar las preferencias:', error)
-  }
+  await saveCurrentSettings()
 }
 
 </script>
@@ -317,7 +406,11 @@ async function applyFontSize(size: FontSize): Promise<void> {
 
         <div class="writing-actions">
           <span>{{ message.length }} caracteres</span>
-          <button @click="clearMessage">Borrar texto</button>
+          <button  class="borrar" @click="clearMessage">Borrar texto</button>
+          
+          <button class="toggleFavorite" @click="toggleFavorite">
+          ♥ 
+        </button>
         </div>
       </div>
 
@@ -400,13 +493,18 @@ async function applyFontSize(size: FontSize): Promise<void> {
       </button>
 
       <div class="secondary-actions">
-        <button @click="toggleFavorite">
-          ♥ Favoritos
-        </button>
+       
 
         <button @click="activePanel = activePanel === 'history' ? 'none' : 'history'">
           ◷ Historial
         </button>
+
+         <button
+        class="favorite-access"
+        @click="activePanel = activePanel === 'favorites' ? 'none' : 'favorites'"
+      >
+        ♥  Ver mis expresiones favoritas
+      </button>
       </div>
 
       
@@ -519,12 +617,6 @@ async function applyFontSize(size: FontSize): Promise<void> {
 </section>
 
 
-      <button
-        class="favorite-access"
-        @click="activePanel = activePanel === 'favorites' ? 'none' : 'favorites'"
-      >
-        Ver mis expresiones favoritas
-      </button>
      
       <!-- Panel de configuración -->
 <section
@@ -542,21 +634,21 @@ async function applyFontSize(size: FontSize): Promise<void> {
   <p>Selecciona el tamaño que te resulte más cómodo:</p>
 
   <div class="font-size-options">
-    <button
+    <button class="font-size-btn"
       @click="applyFontSize('small')"
       :aria-pressed="fontSize === 'small'"
     >
       Pequeño
     </button>
 
-    <button
+    <button class="font-size-btn"
       @click="applyFontSize('medium')"
       :aria-pressed="fontSize === 'medium'"
     >
       Mediano
     </button>
 
-    <button
+    <button class="font-size-btn"
       @click="applyFontSize('large')"
       :aria-pressed="fontSize === 'large'"
     >
@@ -565,7 +657,73 @@ async function applyFontSize(size: FontSize): Promise<void> {
   </div>
 </div>
 
-  <button @click="showSettings = false">
+<div class="setting-group">
+  <h3>Apariencia</h3>
+  <p>Elige cómo quieres ver Hablando:</p>
+
+  <div class="appearance-options">
+    <button
+      @click="changeTheme('light')"
+      :aria-pressed="themeMode === 'light'"
+    >
+      ☀️ Claro
+    </button>
+
+    <button
+      @click="changeTheme('dark')"
+      :aria-pressed="themeMode === 'dark'"
+    >
+      🌙 Oscuro
+    </button>
+
+    <button
+      @click="changeTheme('system')"
+      :aria-pressed="themeMode === 'system'"
+    >
+      💻 Automático
+    </button>
+  </div>
+</div>
+
+<div class="setting-group">
+  <h3>Color de acento</h3>
+  <p>Elige tu color favorito:</p>
+
+  <div class="accent-options">
+    <button
+      @click="changeAccentColor('#3978D7')"
+      :aria-pressed="accentColor === '#3978D7'"
+    >Azul</button>
+
+    <button
+      @click="changeAccentColor('#299B70')"
+      :aria-pressed="accentColor === '#299B70'"
+    >Verde</button>
+
+    <button
+      @click="changeAccentColor('#8964C8')"
+      :aria-pressed="accentColor === '#8964C8'"
+    >Morado</button>
+
+    <button
+      @click="changeAccentColor('#D66C98')"
+      :aria-pressed="accentColor === '#D66C98'"
+    >Rosa</button>
+
+    <button
+      @click="changeAccentColor('#299DA5')"
+      :aria-pressed="accentColor === '#299DA5'"
+    >Turquesa</button>
+
+    <button
+      @click="changeAccentColor('#B87548')"
+      :aria-pressed="accentColor === '#B87548'"
+    >Cobre</button>
+  </div>
+</div>
+
+
+  <button class="font-size-btn" @click="showSettings = false">
     Cerrar configuración
   </button>
 </section>
