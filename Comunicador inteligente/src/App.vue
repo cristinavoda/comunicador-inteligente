@@ -730,23 +730,25 @@ async function applyFontSize(size: FontSize): Promise<void> {
 
     </section>
 
-    <footer>
+    <footer class="app-footer">
 
       <div class="brand">
      
-        <h1> ✦ Comunicador inteligente</h1>
+       
       <button
   class="settings"
   aria-label="Configuración"
 :aria-expanded="showSettings"
   @click="showSettings = !showSettings"
 >
-  ⚙
+  ⚙ Configuración
 </button>  
         
       </div>
 
-     
+     <div class="footer-copyright">
+  © 2027 Hablando · Cristina Voda · Todos los derechos reservados
+</div>
      
     </footer>
 
