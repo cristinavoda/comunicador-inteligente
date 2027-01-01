@@ -8,7 +8,7 @@ import {
   saveHistory,
   updateHistory,
   removeHistory,
-   getFavorites,
+  getFavorites,
   saveFavorite,
   removeFavorite,
   getSettings,
@@ -259,55 +259,47 @@ async function changeAccentColor(color: string): Promise<void> {
 
 
 // Cargar el historial al abrir la aplicación.
+
 onMounted(async () => {
   await loadHistory()
   await loadFavorites()
 
-   try {
+  try {
     const savedSettings = await getSettings()
 
     if (savedSettings) {
       fontSize.value = savedSettings.fontSize
-      themeMode.value = savedSettings.theme ?? 'system'
+      themeMode.value = savedSettings.theme ?? 'light'
       accentColor.value = savedSettings.accentColor ?? '#3978D7'
-      colorSchemeQuery = window.matchMedia(
-    '(prefers-color-scheme: dark)'
-  )
-
-  colorSchemeQuery.addEventListener('change', () => {
-    if (themeMode.value === 'system') {
-      applyAppearance()
-    }
-  })
     }
 
-      colorSchemeQuery = window.matchMedia(
-    '(prefers-color-scheme: dark)'
-  )
+    // Detectar cambios en el tema del dispositivo.
+    colorSchemeQuery = window.matchMedia(
+      '(prefers-color-scheme: dark)'
+    )
 
-  colorSchemeQuery.addEventListener('change', () => {
-    if (themeMode.value === 'system') {
-      applyAppearance()
-    }
+    colorSchemeQuery.addEventListener(
+      'change',
+      handleSystemThemeChange
+    )
 
-  })
-    
-
-   colorSchemeQuery.addEventListener(
-  'change',
-  handleSystemThemeChange
-)  
+    // Aplicar apariencia y tamaño de letra.
     applyAppearance()
-
     await applyFontSize(fontSize.value)
 
   } catch (error) {
-    console.error('Error al recuperar las preferencias:', error)
+    console.error(
+      'Error al recuperar las preferencias:',
+      error
+    )
 
+    themeMode.value = 'light'
     applyAppearance()
     await applyFontSize('medium')
   }
 })
+
+
 
 async function speakMessage() {
   const text = message.value.trim()
