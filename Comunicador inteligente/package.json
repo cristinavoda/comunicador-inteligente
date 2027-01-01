@@ -9,9 +9,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "vue": "^3.5.48"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^26.6.12",
     "@unplugin-pwa/vite": "^0.0.13",
     "@vitejs/devtools": "^0.9.2",
