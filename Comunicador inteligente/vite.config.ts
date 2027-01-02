@@ -11,10 +11,14 @@ export default defineConfig({
       registerType: 'autoUpdate',
       manifest: false,
       includeAssets: [
-        'favicon.png',
-        'icons/icon-192.jpg',
-        'icons/icon-512.jpg'
-      ]
+  'icons/favicon.ico',
+  'icons/icon-32.png',
+  'icons/icon-108.png',
+  'icons/icon-162.png',
+  'icons/icon-216.png',
+  'icons/icon-324.png',
+  'icons/icon-432.png'
+]
     })
   ],
 
